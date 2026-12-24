@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from datetime import datetime, date
 from app.showtimes.schemas import ShowtimeResponse
 
-router = APIRouter(prefix="/showtimes")
+router = APIRouter(prefix="/showtimes", tags=["Showtimes"])
 
 showtimes = {
     1: {"id": 1, "movie_title": "Arrival", "hall_name": "Hall 1", "starts_at": datetime(2026, 12, 23, 18,30)},
