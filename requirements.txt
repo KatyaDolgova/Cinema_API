@@ -1,3 +1,5 @@
 fastapi
 uvicorn
 SQLAlchemy>=2.0, < 3
+alembic
+psycopg[binary]
