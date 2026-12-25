@@ -21,3 +21,14 @@ class Showtime(Base):
         ForeignKey("movies.id"),
         nullable=False,
     )
+    hall_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("halls.id", name="showtimes_hall_id_fkey"),
+        nullable=False,
+        )
+
+class Hall(Base):
+    __tablename__ = "halls"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
