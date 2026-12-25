@@ -7,10 +7,13 @@ from alembic import context
 
 import os
 
+from app.showtimes import models as showtime_models
+from dotenv import load_dotenv
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
+load_dotenv()
 database_url = os.environ["DATABASE_URL"]
 
 # Interpret the config file for Python logging.
@@ -22,7 +25,7 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-target_metadata = None
+target_metadata = showtime_models.Base.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -42,7 +45,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = "postgresql+psycopg://postgres:postgres@localhost:5432/cinema_learning"
+    url = database_url
     context.configure(
         url=url,
         target_metadata=target_metadata,
