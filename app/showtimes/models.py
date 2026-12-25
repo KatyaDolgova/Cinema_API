@@ -9,6 +9,7 @@ class Movie(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str|None] = mapped_column(Text, nullable=True)
 
 class Showtime(Base):
     __tablename__ = "showtimes"
