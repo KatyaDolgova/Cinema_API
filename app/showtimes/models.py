@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, Integer, Text, DateTime
+from sqlalchemy import ForeignKey, Integer, Text, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 
@@ -32,3 +32,18 @@ class Hall(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(Text, nullable=False)
+
+class Seat(Base):
+    __tablename__ = "seats"
+    __table_args__ = (
+        UniqueConstraint("hall_id", "row_number", "seat_number", name= "uq_seats_hall_row_number"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    hall_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("halls.id", name= "seats_hall_id_key"),
+        nullable=False,
+    )
+    row_number: Mapped[int] =mapped_column(Integer, nullable=False)
+    seat_number: Mapped[int] = mapped_column(Integer, nullable=False)
