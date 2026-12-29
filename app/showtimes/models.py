@@ -15,7 +15,7 @@ class Showtime(Base):
     __tablename__ = "showtimes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone = False), nullable=False)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone = True), nullable=False)
     movie_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("movies.id"),
