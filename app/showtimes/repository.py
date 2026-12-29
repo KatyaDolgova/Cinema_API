@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from app.showtimes.models import Movie, Showtime, Hall
+from app.showtimes.models import Movie, Showtime, Hall, Seat
 
 def find_showtime_by_id(session: Session, showtime_id: int):
     statement = (
@@ -28,3 +28,17 @@ def list_showtimes_in_range(session:Session, start_at: datetime, end_at: datetim
         .order_by(Showtime.starts_at, Showtime.id)
     )
     return session.execute(statement).mappings().all()
+
+def list_seats_for_showtime(session: Session, showtime_id: int):
+    statement = (
+        select(Seat.id.label("seat_id"), Seat.row_number, Seat.seat_number)
+        .select_from(Showtime)
+        .outerjoin(Seat, Seat.hall_id == Showtime.hall_id)
+        .where(Showtime.id == showtime_id)
+        .order_by(Seat.row_number, Seat.seat_number)
+    )
+    rows = session.execute(statement).mappings().all()
+
+    if not rows:
+        return None
+    return [row for row in rows if row["seat_id"] is not None]

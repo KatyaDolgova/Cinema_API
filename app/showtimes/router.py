@@ -4,9 +4,9 @@ from typing import Annotated
 from sqlalchemy.orm import Session
 from zoneinfo import ZoneInfo
 
-from app.showtimes.schemas import ShowtimeResponse
+from app.showtimes.schemas import ShowtimeResponse, SeatResponse
 from app.db import get_session
-from app.showtimes.repository import find_showtime_by_id, list_showtimes_in_range
+from app.showtimes.repository import find_showtime_by_id, list_showtimes_in_range, list_seats_for_showtime
 
 CINEMA_TIMEZONE = ZoneInfo("Europe/Moscow")
 router = APIRouter(prefix="/showtimes", tags=["Showtimes"])
@@ -31,3 +31,12 @@ def list_showtimes(show_date: date, session: Annotated[Session, Depends(get_sess
     matching_showtime = list_showtimes_in_range(session, start_at, end_at)
 
     return matching_showtime
+
+@router.get("/{showtime_id}/seats", response_model=list[SeatResponse])
+def list_seats(
+    showtime_id: int,
+    session: Annotated[Session, Depends(get_session)]):
+    seats = list_seats_for_showtime(session, showtime_id)
+    if seats is None:
+        raise HTTPException(status_code=404, detail="Showtime not found")
+    return seats
