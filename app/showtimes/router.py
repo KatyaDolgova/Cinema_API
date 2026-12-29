@@ -1,19 +1,15 @@
 from fastapi import APIRouter, HTTPException, Depends
-from datetime import datetime, date
+from datetime import datetime, date,  time, timedelta
 from typing import Annotated
 from sqlalchemy.orm import Session
+from zoneinfo import ZoneInfo
 
 from app.showtimes.schemas import ShowtimeResponse
 from app.db import get_session
-from app.showtimes.repository import find_showtime_by_id
+from app.showtimes.repository import find_showtime_by_id, list_showtimes_in_range
 
-
+CINEMA_TIMEZONE = ZoneInfo("Europe/Moscow")
 router = APIRouter(prefix="/showtimes", tags=["Showtimes"])
-
-showtimes = {
-    1: {"id": 1, "movie_title": "Arrival", "hall_name": "Hall 1", "starts_at": datetime(2026, 12, 23, 18,30)},
-    2: {"id": 2, "movie_title": "Interstellar", "hall_name": "Hall 2", "starts_at":datetime(2026, 12, 23, 21,00) },
-}
 
 @router.get("/{showtime_id}", response_model= ShowtimeResponse)
 def get_showtime(showtime_id: int, session: Annotated[Session, Depends(get_session)]):
@@ -23,11 +19,15 @@ def get_showtime(showtime_id: int, session: Annotated[Session, Depends(get_sessi
     return showtime
 
 @router.get("",  response_model = list[ShowtimeResponse])
-def list_showtimes(show_date: date):
-    matching_showtime = []
-
-    for showtime in showtimes.values():
-        if showtime["starts_at"].date() == show_date:
-            matching_showtime.append(showtime)
+def list_showtimes(show_date: date, session: Annotated[Session, Depends(get_session)]):
+    if show_date == date.max:
+        raise HTTPException(status_code=422)
+    start_at = datetime.combine(show_date, time.min, tzinfo=CINEMA_TIMEZONE)
+    end_at = datetime.combine(
+        show_date + timedelta(days=1),
+        time.min,
+        tzinfo=CINEMA_TIMEZONE,
+)
+    matching_showtime = list_showtimes_in_range(session, start_at, end_at)
 
     return matching_showtime
