@@ -47,3 +47,24 @@ class Seat(Base):
     )
     row_number: Mapped[int] =mapped_column(Integer, nullable=False)
     seat_number: Mapped[int] = mapped_column(Integer, nullable=False)
+
+class SeatReservation(Base):
+    __tablename__ = "seat_reservations"
+    __table_args__ = (
+    UniqueConstraint("showtime_id", "seat_id", name="uq_seat_reservations_showtime_seat"),
+)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    showtime_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("showtimes.id", name="seat_reservations_showtime_id_fkey"),
+        nullable=False
+    )
+    seat_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("seats.id", name="seat_reservations_seat_id_fkey"),
+        nullable=False
+    )
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
